@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIFESPAN</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Courier+Prime:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+:root{--bg:#0d0b09;--surf:#161310;--panel:#1e1a16;--card:#252018;--border:#332d24;--border2:#433b2e;--gold:#c9a84c;--gold2:#e8c97a;--red:#a83030;--green:#3a7a44;--blue:#2a5f8f;--text:#e4d9c0;--muted:#7a6e58;--dim:#3f372c;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);background-image:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(201,168,76,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 60% at 80% 80%,rgba(42,95,143,.05) 0%,transparent 55%);min-height:100vh;font-family:'Lora',serif;color:var(--text);display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem 4rem;}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}::-webkit-scrollbar-thumb:hover{background:var(--muted);}
+.screen{display:none;width:100%;}.screen.active{display:block;}
+
+/* INTRO */
+#screen-intro{max-width:580px;margin:0 auto;}
+.logo{text-align:center;margin-bottom:2rem;}
+.logo h1{font-family:'Playfair Display',serif;font-size:clamp(3rem,9vw,5.5rem);font-weight:900;letter-spacing:.3em;color:var(--gold);text-shadow:0 0 60px rgba(201,168,76,.2),0 2px 0 rgba(0,0,0,.8);line-height:1;}
+.logo p{font-family:'Courier Prime',monospace;font-size:.7rem;letter-spacing:.4em;color:var(--muted);margin-top:.5rem;text-transform:uppercase;}
+.box{background:var(--surf);border:1px solid var(--border);position:relative;overflow:hidden;}
+.box::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.box-body{padding:1.8rem 2rem;}
+.box-title{font-family:'Courier Prime',monospace;font-size:.62rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;text-align:center;margin-bottom:1.5rem;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.8rem;}
+.field label{display:block;font-family:'Courier Prime',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.3rem;}
+.field input,.field select{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);padding:.5rem .7rem;font-family:'Lora',serif;font-size:.88rem;outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--gold);}
+.field select option{background:var(--panel);}
+hr.div{border:none;border-top:1px solid var(--border);margin:1.3rem 0;}
+.pts-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem;}
+.pts-row span{font-family:'Courier Prime',monospace;font-size:.6rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;}
+#pts-val{color:var(--gold);font-size:.82rem;font-weight:700;}
+.sa-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.55rem;}
+.sa-icon{font-size:.9rem;width:20px;text-align:center;flex-shrink:0;}
+.sa-name{font-family:'Courier Prime',monospace;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text);width:78px;flex-shrink:0;}
+.sa-ctrl{display:flex;align-items:center;gap:.4rem;flex:1;}
+.sa-btn{background:var(--panel);border:1px solid var(--border);color:var(--gold);width:24px;height:24px;cursor:pointer;font-size:1rem;line-height:1;font-family:'Courier Prime',monospace;transition:all .15s;flex-shrink:0;}
+.sa-btn:hover{background:var(--gold);color:var(--bg);}
+.sa-bar{flex:1;height:4px;background:var(--border);border-radius:1px;overflow:hidden;}
+.sa-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .25s;border-radius:1px;}
+.sa-num{font-family:'Courier Prime',monospace;font-size:.78rem;color:var(--gold);font-weight:700;width:16px;text-align:right;flex-shrink:0;}
+.begin-btn{width:100%;margin-top:1.6rem;padding:.8rem;background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:'Playfair Display',serif;font-size:.95rem;letter-spacing:.25em;cursor:pointer;text-transform:uppercase;position:relative;overflow:hidden;transition:color .3s;}
+.begin-btn::after{content:'';position:absolute;inset:0;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .35s ease;z-index:0;}
+.begin-btn:hover::after{transform:scaleX(1);}
+.begin-btn:hover{color:var(--bg);}
+.begin-btn span{position:relative;z-index:1;}
+.intro-lb{margin-top:1rem;border-top:1px solid var(--border);padding:1rem 2rem 1.5rem;background:var(--panel);}
+.intro-lb-title{font-family:'Courier Prime',monospace;font-size:.6rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:.7rem;}
+.lb-row{display:flex;align-items:center;gap:.6rem;padding:.38rem .3rem;border-bottom:1px solid var(--border);font-size:.76rem;}
+.lb-row:last-child{border-bottom:none;}
+.lb-row.hi{background:rgba(201,168,76,.07);}
+.lb-rank{font-family:'Courier Prime',monospace;font-size:.6rem;color:var(--muted);width:22px;flex-shrink:0;text-align:center;}
+.lb-rank.g{color:#f5c518;}.lb-rank.s{color:#a0a8b0;}.lb-rank.b{color:#b07840;}
+.lb-name{flex:1;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.lb-detail{font-family:'Courier Prime',monospace;font-size:.58rem;color:var(--muted);white-space:nowrap;}
+.lb-score{font-family:'Courier Prime',monospace;font-size:.75rem;color:var(--gold);font-weight:700;flex-shrink:0;}
+.lb-empty{font-family:'Courier Prime',monospace;font-size:.7rem;color:var(--dim);font-style:italic;text-align:center;padding:.5rem;}
+
+/* GAME */
+#screen-game{max-width:980px;margin:0 auto;}
+.status-bar{background:var(--surf);border:1px solid var(--border);border-bottom:none;padding:.6rem 1.2rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+.ident{display:flex;align-items:center;gap:.65rem;flex-shrink:0;}
+.ava{width:36px;height:36px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--panel);flex-shrink:0;}
+.ident-name{font-family:'Playfair Display',serif;font-size:.98rem;color:var(--gold);font-weight:700;}
+.ident-meta{font-family:'Courier Prime',monospace;font-size:.58rem;color:var(--muted);margin-top:.1rem;letter-spacing:.1em;}
+.badges{display:flex;gap:.35rem;flex-wrap:wrap;flex:1;}
+.badge{font-family:'Courier Prime',monospace;font-size:.58rem;letter-spacing:.08em;padding:.18rem .45rem;border:1px solid var(--border);color:var(--muted);text-transform:uppercase;white-space:nowrap;transition:all .2s;}
+.badge.hi{border-color:var(--gold);color:var(--gold);}.badge.ok{border-color:var(--green);color:#5dba6e;}.badge.lo{border-color:var(--red);color:#d06060;}
+.stat-meters{display:flex;gap:.9rem;align-items:center;}
+.meter{display:flex;flex-direction:column;align-items:center;gap:.12rem;}
+.meter-lbl{font-family:'Courier Prime',monospace;font-size:.52rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;}
+.meter-track{width:50px;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.meter-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+.meter-fill.hp{background:linear-gradient(90deg,#8b1a1a,#d94040);}
+.meter-fill.joy{background:linear-gradient(90deg,#8b5a0a,#e67e22);}
+.meter-fill.wth{background:linear-gradient(90deg,#1a5c2a,#27ae60);}
+.meter-fill.rep{background:linear-gradient(90deg,#1a3c6a,#2980b9);}
+.meter-val{font-family:'Courier Prime',monospace;font-size:.58rem;color:var(--text);}
+
+/* 3 columns — fixed height, each scrolls independently */
+.game-cols{display:grid;grid-template-columns:185px 1fr 175px;border:1px solid var(--border);background:var(--surf);height:560px;}
+.col{display:flex;flex-direction:column;overflow:hidden;}
+.col+.col{border-left:1px solid var(--border);}
+.col-head{font-family:'Courier Prime',monospace;font-size:.58rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;padding:.55rem .85rem;border-bottom:1px solid var(--border);background:var(--panel);flex-shrink:0;}
+
+/* Timeline col — scrolls */
+.tl-scroll{flex:1;overflow-y:auto;padding:.4rem;}
+.tl-item{display:flex;gap:.55rem;padding:.45rem .45rem;border-left:2px solid transparent;cursor:default;transition:background .15s;}
+.tl-item:hover{background:var(--card);}
+.tl-item.now{border-left-color:var(--gold);background:rgba(201,168,76,.04);}
+.tl-item.bad{border-left-color:var(--red);}.tl-item.good{border-left-color:var(--green);}
+.tl-dot{width:6px;height:6px;border-radius:50%;background:var(--dim);margin-top:4px;flex-shrink:0;transition:.3s;}
+.tl-item.now .tl-dot{background:var(--gold);box-shadow:0 0 5px rgba(201,168,76,.7);}
+.tl-item.bad .tl-dot{background:var(--red);}.tl-item.good .tl-dot{background:var(--green);}
+.tl-age{font-family:'Courier Prime',monospace;font-size:.65rem;color:var(--muted);font-weight:700;}
+.tl-text{font-size:.7rem;color:var(--text);line-height:1.3;margin-top:.08rem;}
+
+/* Story col — stories scroll, foot is sticky */
+.story-scroll{flex:1;overflow-y:auto;padding:.85rem;}
+.yr-card{background:var(--card);border-left:3px solid var(--gold);padding:.9rem 1rem;margin-bottom:.85rem;animation:fadeUp .3s ease;}
+.yr-card.bad{border-left-color:var(--red);}.yr-card.good{border-left-color:var(--green);}.yr-card.crime{border-left-color:#7a4fa0;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.yc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;}
+.yc-age{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--gold);line-height:1;}
+.yc-yr{font-family:'Courier Prime',monospace;font-size:.55rem;color:var(--muted);margin-top:.12rem;letter-spacing:.08em;}
+.yc-phase{font-family:'Courier Prime',monospace;font-size:.55rem;letter-spacing:.1em;color:var(--muted);border:1px solid var(--border);padding:.12rem .42rem;text-transform:uppercase;align-self:flex-start;}
+.yc-story{font-size:.84rem;line-height:1.65;color:var(--text);font-style:italic;}
+.yc-surprise{font-size:.76rem;margin-top:.45rem;padding:.35rem .55rem;border-left:2px solid var(--gold);font-style:italic;line-height:1.4;}
+.yc-surprise.g{border-left-color:var(--green);color:#5dba6e;}.yc-surprise.b{border-left-color:var(--red);color:#d06060;}
+.yc-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem;}
+.yc-tag{font-family:'Courier Prime',monospace;font-size:.55rem;padding:.12rem .4rem;letter-spacing:.06em;}
+.tag-g{background:rgba(58,122,68,.18);color:#5dba6e;border:1px solid rgba(58,122,68,.3);}
+.tag-b{background:rgba(168,48,48,.18);color:#d06060;border:1px solid rgba(168,48,48,.3);}
+.tag-n{background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.22);}
+.tag-c{background:rgba(122,79,160,.18);color:#b07ad8;border:1px solid rgba(122,79,160,.3);}
+.yc-deltas{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.38rem;}
+.delta{font-family:'Courier Prime',monospace;font-size:.6rem;}
+.delta.p{color:#5dba6e;}.delta.n{color:#d06060;}
+
+/* Story foot — sticky at bottom of story col */
+.story-foot{border-top:1px solid var(--border);padding:.7rem .85rem;background:var(--panel);flex-shrink:0;}
+.sf-label{font-family:'Courier Prime',monospace;font-size:.58rem;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.35rem;}
+.sf-q{font-size:.8rem;color:var(--text);font-style:italic;margin-bottom:.5rem;line-height:1.4;}
+.dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-bottom:.5rem;}
+.dec-btn{background:var(--card);border:1px solid var(--border);color:var(--text);padding:.45rem .6rem;cursor:pointer;font-family:'Lora',serif;font-size:.72rem;text-align:left;line-height:1.3;transition:all .18s;}
+.dec-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.04);}
+.dec-eff{display:block;font-family:'Courier Prime',monospace;font-size:.56rem;color:var(--muted);margin-top:.18rem;}
+.foot-btns{display:flex;gap:.45rem;}
+.age-up-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.45rem 1.1rem;cursor:pointer;font-family:'Courier Prime',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;transition:all .2s;}
+.age-up-btn:hover{background:var(--gold);color:var(--bg);}
+.age-up-btn:disabled{opacity:.28;cursor:not-allowed;}
+.skip-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.45rem .7rem;cursor:pointer;font-family:'Courier Prime',monospace;font-size:.64rem;transition:all .18s;}
+.skip-btn:hover{border-color:var(--muted);color:var(--text);}
+
+/* Actions col — scrolls */
+.act-scroll{flex:1;overflow-y:auto;padding:.55rem;}
+.act-section{margin-bottom:.7rem;}
+.act-sec-title{font-family:'Courier Prime',monospace;font-size:.56rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;padding:.28rem .2rem;border-bottom:1px solid var(--border);margin-bottom:.35rem;}
+.act-btn{display:flex;align-items:flex-start;gap:.45rem;width:100%;background:transparent;border:1px solid var(--border);color:var(--text);padding:.4rem .5rem;cursor:pointer;font-family:'Lora',serif;font-size:.72rem;text-align:left;margin-bottom:.28rem;transition:all .18s;line-height:1.2;}
+.act-ico{font-size:.85rem;flex-shrink:0;margin-top:.05rem;}
+.act-info{flex:1;min-width:0;}
+.act-name{display:block;}.act-sub{display:block;font-family:'Courier Prime',monospace;font-size:.54rem;color:var(--muted);margin-top:.08rem;}
+.act-lock{display:block;font-family:'Courier Prime',monospace;font-size:.52rem;color:var(--red);margin-top:.06rem;}
+.act-btn.risk{border-color:rgba(168,48,48,.2);}
+.act-btn.risk:hover{border-color:var(--red);color:#d06060;background:rgba(168,48,48,.06);}
+.act-btn:not(.risk):hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.04);}
+.act-btn:disabled{opacity:.22;cursor:not-allowed;}
+
+/* END */
+#screen-end{max-width:640px;margin:0 auto;}
+.end-box{background:var(--surf);border:1px solid var(--border);overflow:hidden;}
+.end-hero{padding:2.2rem 2rem 1.5rem;text-align:center;}
+.end-title{font-family:'Playfair Display',serif;font-size:clamp(2.2rem,7vw,4rem);font-weight:900;margin-bottom:.5rem;}
+.end-title.d{color:var(--red);}.end-title.w{color:var(--gold);}.end-title.p{color:#b07ad8;}
+.end-epi{font-style:italic;font-size:.9rem;color:var(--muted);line-height:1.65;max-width:400px;margin:0 auto .1rem;}
+.new-best{display:none;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);color:var(--gold);font-family:'Courier Prime',monospace;font-size:.68rem;letter-spacing:.12em;padding:.45rem .9rem;margin:1rem auto 0;width:fit-content;animation:fadeUp .5s ease;}
+.new-best.show{display:block;}
+.end-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.es-cell{text-align:center;padding:1rem .5rem;border-right:1px solid var(--border);}
+.es-cell:last-child{border-right:none;}
+.es-val{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--gold);}
+.es-lbl{font-family:'Courier Prime',monospace;font-size:.56rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-top:.18rem;}
+
+/* Two scrollable columns at bottom of end screen */
+.end-bottom{display:grid;grid-template-columns:1fr 1fr;height:240px;border-bottom:1px solid var(--border);}
+.end-col{overflow:hidden;display:flex;flex-direction:column;}
+.end-col+.end-col{border-left:1px solid var(--border);}
+.end-col-head{font-family:'Courier Prime',monospace;font-size:.58rem;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;padding:.5rem .85rem;border-bottom:1px solid var(--border);background:var(--panel);flex-shrink:0;display:flex;justify-content:space-between;align-items:center;}
+.end-col-scroll{flex:1;overflow-y:auto;padding:.5rem .7rem;}
+.km-item{display:flex;gap:.55rem;padding:.3rem 0;border-bottom:1px solid var(--border);font-size:.74rem;}
+.km-item:last-child{border-bottom:none;}
+.km-age{font-family:'Courier Prime',monospace;font-size:.62rem;color:var(--gold);flex-shrink:0;width:36px;}
+.lb-saving-tag{font-family:'Courier Prime',monospace;font-size:.56rem;color:var(--gold);animation:blink 1.2s infinite;}
+.lb-saving-tag.hide{display:none;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.end-foot{padding:1.3rem 2rem;text-align:center;}
+.replay-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.65rem 2.5rem;cursor:pointer;font-family:'Playfair Display',serif;font-size:.9rem;letter-spacing:.22em;text-transform:uppercase;transition:all .22s;}
+.replay-btn:hover{background:var(--gold);color:var(--bg);}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s;padding:1rem;}
+.modal-bg.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surf);border:1px solid var(--border);border-top:2px solid var(--gold);padding:1.5rem 1.6rem;max-width:430px;width:100%;max-height:82vh;overflow-y:auto;position:relative;animation:fadeUp .22s ease;}
+.modal h3{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--gold);margin-bottom:.35rem;}
+.modal p{font-family:'Courier Prime',monospace;font-size:.68rem;color:var(--muted);line-height:1.5;margin-bottom:.9rem;font-style:italic;}
+.m-opts{display:flex;flex-direction:column;gap:.45rem;}
+.m-opt{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:.65rem .85rem;cursor:pointer;font-family:'Lora',serif;font-size:.8rem;text-align:left;transition:all .18s;line-height:1.4;}
+.m-opt:hover{border-color:var(--gold);color:var(--gold);}
+.m-opt.risk:hover{border-color:var(--red);color:#d06060;}
+.m-opt .eff{display:block;font-family:'Courier Prime',monospace;font-size:.58rem;color:var(--muted);margin-top:.18rem;}
+.m-close{position:absolute;top:.85rem;right:.85rem;background:transparent;border:1px solid var(--border);color:var(--muted);width:24px;height:24px;cursor:pointer;font-size:.82rem;transition:all .15s;}
+.m-close:hover{border-color:var(--red);color:var(--red);}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.4rem;left:50%;transform:translateX(-50%) translateY(65px);background:var(--surf);border:1px solid var(--border);border-left:3px solid var(--gold);padding:.6rem 1rem;font-family:'Courier Prime',monospace;font-size:.72rem;color:var(--text);z-index:200;transition:transform .28s ease;max-width:320px;text-align:center;pointer-events:none;white-space:pre-line;line-height:1.4;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.bad{border-left-color:var(--red);}.toast.ok{border-left-color:var(--green);}
+
+@media(max-width:700px){.game-cols{grid-template-columns:1fr 150px;}.col:first-child{display:none;}}
+@media(max-width:500px){.game-cols{grid-template-columns:1fr;height:auto;min-height:480px;}.col:last-child{display:none;}.dec-grid{grid-template-columns:1fr;}.end-bottom{grid-template-columns:1fr;height:auto;}.end-col+.end-col{border-left:none;border-top:1px solid var(--border);}.end-stats{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="screen-intro" class="screen active">
+  <div class="logo"><h1>LIFESPAN</h1><p>Every decision. One life. No reloads.</p></div>
+  <div class="box">
+    <div class="box-body">
+      <div class="box-title">— Create Your Character —</div>
+      <div class="fg">
+        <div class="field"><label>Name</label><input id="in-name" type="text" placeholder="Your name…" maxlength="18"></div>
+        <div class="field"><label>Gender</label>
+          <select id="in-gender"><option value="m">Male 👨</option><option value="f">Female 👩</option><option value="n">Non-binary 🧑</option></select>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="field"><label>Country</label>
+          <select id="in-country"><option>USA</option><option>UK</option><option>Japan</option><option>Brazil</option><option>China</option><option>France</option><option>Russia</option><option>India</option><option>Singapore</option><option>Australia</option></select>
+        </div>
+        <div class="field"><label>Born</label>
+          <select id="in-year"><option>1965</option><option>1970</option><option>1975</option><option>1980</option><option>1985</option><option selected>1990</option><option>1995</option><option>2000</option><option>2005</option></select>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="pts-row"><span>Allocate Points</span><span id="pts-val">20 / 20</span></div>
+      <div id="sa-rows"></div>
+      <button class="begin-btn" onclick="startGame()"><span>Begin Your Life →</span></button>
+    </div>
+    <div class="intro-lb">
+      <div class="intro-lb-title">— Your Best Runs —</div>
+      <div id="intro-lb-list"><div class="lb-empty">No runs saved yet.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div class="status-bar">
+    <div class="ident">
+      <div class="ava" id="g-ava">👤</div>
+      <div><div class="ident-name" id="g-name">—</div><div class="ident-meta" id="g-meta">AGE 0</div></div>
+    </div>
+    <div class="badges" id="g-badges">
+      <span class="badge" id="bdg-job">💼 Unemployed</span>
+      <span class="badge" id="bdg-rel">💔 Single</span>
+      <span class="badge" id="bdg-sta">🌱 Alive</span>
+    </div>
+    <div class="stat-meters">
+      <div class="meter"><span class="meter-lbl">HP</span><div class="meter-track"><div class="meter-fill hp" id="m-hp"></div></div><span class="meter-val" id="v-hp">—</span></div>
+      <div class="meter"><span class="meter-lbl">Joy</span><div class="meter-track"><div class="meter-fill joy" id="m-joy"></div></div><span class="meter-val" id="v-joy">—</span></div>
+      <div class="meter"><span class="meter-lbl">$$$</span><div class="meter-track"><div class="meter-fill wth" id="m-wth"></div></div><span class="meter-val" id="v-wth">—</span></div>
+      <div class="meter"><span class="meter-lbl">Rep</span><div class="meter-track"><div class="meter-fill rep" id="m-rep"></div></div><span class="meter-val" id="v-rep">—</span></div>
+    </div>
+  </div>
+
+  <div class="game-cols">
+    <!-- COL 1: Timeline (scrollable) -->
+    <div class="col">
+      <div class="col-head">📜 Timeline</div>
+      <div class="tl-scroll" id="tl-list"></div>
+    </div>
+    <!-- COL 2: Story (scrollable) + sticky foot -->
+    <div class="col">
+      <div class="col-head">📖 Life Story</div>
+      <div class="story-scroll" id="story-area"></div>
+      <div class="story-foot">
+        <div class="sf-label" id="sf-lbl">— Advance your life —</div>
+        <div class="sf-q" id="sf-q"></div>
+        <div class="dec-grid" id="dec-grid"></div>
+        <div class="foot-btns">
+          <button class="age-up-btn" id="age-up-btn" onclick="advanceYear()">Age Up ›</button>
+          <button class="skip-btn" onclick="skipDec()">Skip choice</button>
+        </div>
+      </div>
+    </div>
+    <!-- COL 3: Actions (scrollable) -->
+    <div class="col">
+      <div class="col-head">⚡ Actions</div>
+      <div class="act-scroll">
+        <div class="act-section">
+          <div class="act-sec-title">Career</div>
+          <button class="act-btn" onclick="act('job')"><span class="act-ico">💼</span><span class="act-info"><span class="act-name">Find Job</span><span class="act-sub">Earn money</span></span></button>
+          <button class="act-btn" onclick="act('study')"><span class="act-ico">📚</span><span class="act-info"><span class="act-name">Study</span><span class="act-sub">Boost smarts</span></span></button>
+          <button class="act-btn" onclick="act('business')"><span class="act-ico">🏢</span><span class="act-info"><span class="act-name">Business</span><span class="act-sub">High risk/reward</span></span></button>
+        </div>
+        <div class="act-section">
+          <div class="act-sec-title">Life</div>
+          <button class="act-btn" onclick="act('date')"><span class="act-ico">💕</span><span class="act-info"><span class="act-name">Dating</span><span class="act-sub">Find love</span></span></button>
+          <button class="act-btn" onclick="act('gym')"><span class="act-ico">💪</span><span class="act-info"><span class="act-name">Gym</span><span class="act-sub">Improve health</span></span></button>
+          <button class="act-btn" onclick="act('travel')"><span class="act-ico">✈️</span><span class="act-info"><span class="act-name">Travel</span><span class="act-sub">See the world</span></span></button>
+          <button class="act-btn" onclick="act('therapy')"><span class="act-ico">🧠</span><span class="act-info"><span class="act-name">Therapy</span><span class="act-sub">Restore joy</span></span></button>
+        </div>
+        <div class="act-section">
+          <div class="act-sec-title">Finance</div>
+          <button class="act-btn" onclick="act('invest')"><span class="act-ico">📈</span><span class="act-info"><span class="act-name">Invest</span><span class="act-sub">Grow wealth</span></span></button>
+        </div>
+        <div class="act-section">
+          <div class="act-sec-title">⚠ Risky</div>
+          <button class="act-btn risk" id="btn-gamble" onclick="act('gamble')"><span class="act-ico">🎰</span><span class="act-info"><span class="act-name">Gamble</span><span class="act-sub">Win big or bust</span><span class="act-lock" id="lk-gamble" style="display:none">18+ only</span></span></button>
+          <button class="act-btn risk" id="btn-drugs" onclick="act('drugs')"><span class="act-ico">💊</span><span class="act-info"><span class="act-name">Drugs</span><span class="act-sub">Temp high, real cost</span><span class="act-lock" id="lk-drugs" style="display:none">16+ only</span></span></button>
+          <button class="act-btn risk" onclick="act('steal')"><span class="act-ico">🕵️</span><span class="act-info"><span class="act-name">Steal</span><span class="act-sub">Quick cash, risk jail</span></span></button>
+          <button class="act-btn risk" onclick="act('murder')"><span class="act-ico">🔪</span><span class="act-info"><span class="act-name">Murder</span><span class="act-sub">Darkest path</span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- END -->
+<div id="screen-end" class="screen">
+  <div class="end-box">
+    <div class="end-hero">
+      <div class="end-title" id="end-title">R.I.P.</div>
+      <p class="end-epi" id="end-epi"></p>
+      <div class="new-best" id="new-best">🏆 New Personal Best!</div>
+    </div>
+    <div class="end-stats" id="end-stats"></div>
+    <div class="end-bottom">
+      <div class="end-col">
+        <div class="end-col-head">📋 Key Moments</div>
+        <div class="end-col-scroll" id="km-list"></div>
+      </div>
+      <div class="end-col">
+        <div class="end-col-head">🏅 Best Runs <span class="lb-saving-tag hide" id="lb-saving">saving…</span></div>
+        <div class="end-col-scroll" id="end-lb-list"></div>
+      </div>
+    </div>
+    <div class="end-foot"><button class="replay-btn" onclick="restart()">↩ Live Again</button></div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal-bg" onclick="closeMbg(event)">
+  <div class="modal">
+    <button class="m-close" onclick="closeM()">✕</button>
+    <h3 id="m-title"></h3><p id="m-desc"></p>
+    <div class="m-opts" id="m-opts"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SDEFS=[{k:'health',l:'Health',i:'❤️'},{k:'smart',l:'Smartness',i:'🧠'},{k:'looks',l:'Looks',i:'✨'},{k:'charm',l:'Charisma',i:'🗣️'},{k:'luck',l:'Luck',i:'🍀'}];
+const MAXPTS=20;
+let al={health:2,smart:2,looks:2,charm:2,luck:2};
+
+function buildSA(){
+  const c=document.getElementById('sa-rows');c.innerHTML='';
+  SDEFS.forEach(s=>{
+    const r=document.createElement('div');r.className='sa-row';
+    r.innerHTML=`<span class="sa-icon">${s.i}</span><span class="sa-name">${s.l}</span><div class="sa-ctrl"><button class="sa-btn" onclick="adj('${s.k}',-1)">−</button><div class="sa-bar"><div class="sa-fill" id="sf-${s.k}" style="width:${al[s.k]*10}%"></div></div><button class="sa-btn" onclick="adj('${s.k}',+1)">+</button><span class="sa-num" id="sv-${s.k}">${al[s.k]}</span></div>`;
+    c.appendChild(r);
+  });
+}
+function adj(k,d){
+  const used=Object.values(al).reduce((a,b)=>a+b,0),nv=al[k]+d;
+  if(nv<1||nv>10)return;if(d>0&&used>=MAXPTS)return;
+  al[k]=nv;document.getElementById(`sf-${k}`).style.width=(nv*10)+'%';document.getElementById(`sv-${k}`).textContent=nv;
+  document.getElementById('pts-val').textContent=(MAXPTS-Object.values(al).reduce((a,b)=>a+b,0))+' / '+MAXPTS;
+}
+buildSA();
+
+let G={};
+function initG(name,gender,country,by){
+  G={name,gender,country,birthYear:+by,age:0,
+    health:40+al.health*4,happy:40+al.charm*3,wealth:5+al.luck*2,rep:30+al.looks*3,
+    smart:al.smart,charm:al.charm,luck:al.luck,looks:al.looks,
+    job:'Unemployed',rel:'Single',imprisoned:false,dead:false,usedDecs:new Set(),events:[]};
+}
+
+const EV={
+  child:[
+    {s:"Golden afternoons chasing fireflies and building impossible forts. Childhood felt infinite.",tags:[{t:'Joy',c:'tag-g'}],fx:{happy:+6},tone:'good'},
+    {s:"A school bully made every Monday dread. You learned resilience the hard way.",tags:[{t:'Bullied',c:'tag-b'}],fx:{happy:-8,smart:+3},tone:'bad'},
+    {s:"A gifted child — teachers adored you, books devoured you.",tags:[{t:'Gifted',c:'tag-g'}],fx:{smart:+5,rep:+5},tone:'good'},
+    {s:"Sunday family dinners, loud laughter, someone always burning the bread.",tags:[{t:'Family',c:'tag-n'}],fx:{happy:+7},tone:'good'},
+    {s:"You discovered art — pencils, colours, imaginary worlds. Something in you lit up.",tags:[{t:'Creative',c:'tag-n'}],fx:{happy:+5,charm:+2},tone:'good'},
+    {s:"Your parents argued every night. The house felt fragile. You disappeared into books.",tags:[{t:'Hardship',c:'tag-b'}],fx:{happy:-6,smart:+4},tone:'bad'},
+  ],
+  teen:[
+    {s:"High school: a fever dream. You fell hard for someone. It didn't last — but it remade you.",tags:[{t:'First Love',c:'tag-n'}],fx:{happy:+5},tone:'good'},
+    {s:"Suspended for two weeks. Your parents' silence was louder than shouting.",tags:[{t:'Suspended',c:'tag-b'}],fx:{rep:-10,happy:-5},tone:'bad'},
+    {s:"Exam season. You buried yourself in revision and emerged with top grades.",tags:[{t:'Academic',c:'tag-g'}],fx:{smart:+5,rep:+8},tone:'good'},
+    {s:"A band in someone's garage. Never made it big. But those summers were everything.",tags:[{t:'Music',c:'tag-n'}],fx:{happy:+10},tone:'good'},
+    {s:"A car accident — not your fault. Recovery was slow, painful, and clarifying.",tags:[{t:'Accident',c:'tag-b'}],fx:{health:-15,happy:-8},tone:'bad'},
+    {s:"You discovered the gym. Grew stronger inside and out. Confidence followed.",tags:[{t:'Growth',c:'tag-g'}],fx:{health:+8,charm:+2},tone:'good'},
+  ],
+  young:[
+    {s:"First real job paid terribly. The commute was brutal. You loved it anyway.",tags:[{t:'First Job',c:'tag-n'}],fx:{wealth:+10,rep:+5},tone:'good'},
+    {s:"Your own apartment — thrilling and terrifying at once.",tags:[{t:'Independence',c:'tag-g'}],fx:{happy:+8,wealth:-8},tone:'good'},
+    {s:"A relationship burned bright and fast. The breakup gutted you.",tags:[{t:'Heartbreak',c:'tag-b'}],fx:{happy:-14},tone:'bad'},
+    {s:"You booked a one-way ticket and figured the rest out later. Best decision yet.",tags:[{t:'Adventure',c:'tag-g'}],fx:{happy:+14,wealth:-12},tone:'good'},
+    {s:"The company folded. Laid off without warning. Bruising weeks followed.",tags:[{t:'Laid Off',c:'tag-b'}],fx:{wealth:-18,happy:-10},tone:'bad'},
+    {s:"Accepted into a prestigious programme. Your trajectory shifted overnight.",tags:[{t:'Achievement',c:'tag-g'}],fx:{smart:+5,rep:+12},tone:'good'},
+  ],
+  adult:[
+    {s:"You married. Small, beautiful, imperfect — exactly right.",tags:[{t:'Marriage',c:'tag-g'}],fx:{happy:+20,wealth:-8},tone:'good',setRel:'Married'},
+    {s:"Your first child arrived screaming. Nothing prepared you. Nothing could.",tags:[{t:'Parenthood',c:'tag-n'}],fx:{happy:+15,health:-5,wealth:-12},tone:'good'},
+    {s:"A parent passed away. Grief rewired something in you permanently.",tags:[{t:'Loss',c:'tag-b'}],fx:{happy:-22},tone:'bad'},
+    {s:"Promotion. Years of late nights crystallised into a better title and better pay.",tags:[{t:'Promotion',c:'tag-g'}],fx:{wealth:+25,rep:+15},tone:'good'},
+    {s:"The diagnosis arrived on a Tuesday. Life became before and after.",tags:[{t:'Health Scare',c:'tag-b'}],fx:{health:-20,happy:-12},tone:'bad'},
+    {s:"An investment tripled. You re-read the bank statement four times.",tags:[{t:'Windfall',c:'tag-g'}],fx:{wealth:+28},tone:'good'},
+    {s:"Divorce. The lawyers took money. The silence took more.",tags:[{t:'Divorce',c:'tag-b'}],fx:{wealth:-28,happy:-22},tone:'bad',setRel:'Divorced'},
+  ],
+  mid:[
+    {s:"Your children left home. The house held their shapes for weeks.",tags:[{t:'Empty Nest',c:'tag-n'}],fx:{happy:-5},tone:'bad'},
+    {s:"An industry award. Your name on a podium — oddly smaller than imagined.",tags:[{t:'Recognition',c:'tag-g'}],fx:{rep:+20,happy:+8},tone:'good'},
+    {s:"Midlife crisis: questionable purchases, existential 3am searches, a new leaf turned.",tags:[{t:'Midlife',c:'tag-n'}],fx:{wealth:-12,happy:+5},tone:'good'},
+    {s:"Your body started sending invoices for decades of ignored maintenance.",tags:[{t:'Decline',c:'tag-b'}],fx:{health:-16},tone:'bad'},
+    {s:"An old friendship rekindled over coffee. Some people fit no matter the time.",tags:[{t:'Reunion',c:'tag-g'}],fx:{happy:+14},tone:'good'},
+  ],
+  senior:[
+    {s:"Retirement. You set the alarm for no reason and slept through it anyway.",tags:[{t:'Retired',c:'tag-n'}],fx:{happy:+10},tone:'good'},
+    {s:"Your grandchild placed in your arms. You understood everything and nothing at once.",tags:[{t:'Grandparent',c:'tag-g'}],fx:{happy:+22},tone:'good'},
+    {s:"The body aged faster than the mind. Simple tasks became negotiations.",tags:[{t:'Aging',c:'tag-b'}],fx:{health:-20,happy:-8},tone:'bad'},
+    {s:"You wrote your memoirs — half-truths, full feelings, every word earned.",tags:[{t:'Memoir',c:'tag-n'}],fx:{happy:+10,rep:+10},tone:'good'},
+    {s:"Your partner of many years passed quietly. The world got smaller overnight.",tags:[{t:'Grief',c:'tag-b'}],fx:{happy:-28,health:-10},tone:'bad',setRel:'Widowed'},
+  ],
+};
+
+const SURPRISES=[
+  {t:"💸 A forgotten savings account — unexpected windfall!",fx:{wealth:+20},g:true},
+  {t:"🎰 You win a small lottery. Lucky day!",fx:{wealth:+15,happy:+8},g:true},
+  {t:"🚑 Minor accident — medical bills sting.",fx:{health:-8,wealth:-10},g:false},
+  {t:"🌟 You go viral. Reputation spikes briefly.",fx:{rep:+15,happy:+5},g:true},
+  {t:"🦠 A nasty illness keeps you in bed for weeks.",fx:{health:-12,happy:-8},g:false},
+  {t:"📦 A distant relative leaves you an inheritance.",fx:{wealth:+30},g:true},
+  {t:"🔥 Small house fire — you escape, lose belongings.",fx:{wealth:-20,happy:-8},g:false},
+  {t:"🏆 You win a local competition. Small but sweet.",fx:{rep:+10,happy:+10},g:true},
+  {t:"📉 A scam targets you. Painful.",fx:{wealth:-18},g:false},
+  {t:"🤝 A chance meeting leads to a life-changing connection.",fx:{rep:+12,happy:+8},g:true},
+];
+
+const DECS=[
+  {r:[6,10],q:"Your parents ask how you'd like to spend your afternoons.",opts:[{l:"Sports & outdoors",e:"+Health +Happy",fx:{health:+8,happy:+5}},{l:"Books & study",e:"+Smart +Rep",fx:{smart:+8,rep:+5}},{l:"Arts & creativity",e:"+Happy +Charm",fx:{happy:+8,charm:+4}}]},
+  {r:[13,17],q:"High school cliques are forming. Where do you fit?",opts:[{l:"The nerds",e:"+Smart −Happy",fx:{smart:+10,happy:-3}},{l:"Popular crowd",e:"+Rep −Smart",fx:{rep:+10,smart:-3}},{l:"Comfortable loner",e:"+Smart +Peace",fx:{smart:+5,happy:+5}}]},
+  {r:[18,20],q:"School's done. The world opens up. What now?",opts:[{l:"University",e:"+Smart +Rep −Wealth",fx:{smart:+15,rep:+10,wealth:-18}},{l:"Start working",e:"+Wealth −Smart",fx:{wealth:+15,smart:-5}},{l:"Gap year & travel",e:"+Happy −Wealth",fx:{happy:+16,wealth:-14}}]},
+  {r:[22,27],q:"Career crossroads — which path calls?",opts:[{l:"Corporate grind",e:"+Wealth +Rep −Happy",fx:{wealth:+20,rep:+15,happy:-10}},{l:"Follow passion",e:"+Happy −Wealth",fx:{happy:+20,wealth:-10}},{l:"Freelance hustle",e:"+Smart ±Wealth",fx:{wealth:+5,smart:+8}}]},
+  {r:[28,35],q:"Your partner wants full commitment. What do you say?",opts:[{l:"Commit fully",e:"+Happy",fx:{happy:+15,wealth:-5}},{l:"Stay independent",e:"+Wealth −Happy",fx:{wealth:+10,happy:-10}},{l:"Take it slow",e:"+Happy +Charm",fx:{happy:+8,charm:+5}}]},
+  {r:[38,48],q:"A massive business opportunity appears.",opts:[{l:"Go all-in",e:"±±Wealth −Health",fx:{wealth:+40,health:-10}},{l:"Invest partially",e:"+Wealth moderate",fx:{wealth:+18}},{l:"Decline — stay safe",e:"+Happy no risk",fx:{happy:+5}}]},
+  {r:[50,60],q:"The doctor is serious. Your body needs to change.",opts:[{l:"Full overhaul",e:"+Health −Happy",fx:{health:+22,happy:-5}},{l:"Half-measures",e:"+Health slightly",fx:{health:+9}},{l:"Ignore advice",e:"−Health +short joy",fx:{health:-18,happy:+5}}]},
+  {r:[62,70],q:"Retirement. How will you spend this chapter?",opts:[{l:"Travel the world",e:"+Happy −Wealth",fx:{happy:+22,wealth:-18}},{l:"Garden & grandkids",e:"+Happy +Health",fx:{happy:+16,health:+10}},{l:"Keep working",e:"+Wealth −Health",fx:{wealth:+20,health:-10}}]},
+];
+
+const ACTS={
+  job:{title:'Looking for Work',desc:'You search for opportunities.',opts:[
+    {l:'Low-skill work (safe)',e:'+Wealth 10, +Rep 3',risk:false,fn(){apD({wealth:+10,rep:+3,happy:+2});G.job='Worker';upBdg();toast('Steady job secured.',false,true);}},
+    {l:'Professional (Smart ≥ 5)',e:'+Wealth 25, +Rep 12',risk:false,fn(){if(G.smart<5){toast('Smartness too low.',true);return;}apD({wealth:+25,rep:+12,happy:+5});G.job='Professional';upBdg();toast('Career position secured!',false,true);}},
+    {l:'Shady work (risk jail)',e:'+Wealth 20 or prison',risk:true,fn(){if(rng()<.35){apD({wealth:-8,rep:-20,happy:-18});toast('Caught. Reputation destroyed.',true);}else{apD({wealth:+20});G.job='Criminal';upBdg();toast('Dirty work, clean cash.',false,true);}}},
+  ]},
+  study:{title:'Hitting the Books',desc:'How hard do you push yourself?',opts:[
+    {l:'Casual learning',e:'+Smart 5',risk:false,fn(){apD({smart:+5,happy:-1});toast('Knowledge compounds.',false,true);}},
+    {l:'Intensive study',e:'+Smart 12, −Happy 5',risk:false,fn(){apD({smart:+12,happy:-5});toast('Mind sharpened considerably.',false,true);}},
+    {l:'Enrol in course',e:'+Smart 8 +Rep 5 −Wealth 10',risk:false,fn(){apD({smart:+8,rep:+5,wealth:-10});toast('Certificate earned.',false,true);}},
+  ]},
+  business:{title:'Start a Business',desc:'You have an idea. How bold?',opts:[
+    {l:'Small side hustle',e:'±Wealth',risk:false,fn(){if(rng()<.4){apD({wealth:-10,happy:-8});toast('Business failed.',true);}else{apD({wealth:+15,rep:+8});G.job='Business Owner';upBdg();toast('Side hustle paying off!',false,true);}}},
+    {l:'Full startup (Smart ≥ 6)',e:'+Wealth 40 or −30',risk:false,fn(){if(G.smart<6){toast('Not smart enough yet.',true);return;}if(rng()<.5){apD({wealth:-30,rep:-10,happy:-20});toast('Startup collapsed.',true);}else{apD({wealth:+40,rep:+25,happy:+15});G.job='CEO';upBdg();toast('Massive success!',false,true);}}},
+  ]},
+  date:{title:'The Dating Scene',desc:'You put yourself out there.',opts:[
+    {l:'Casual dating',e:'+Happy 10',risk:false,fn(){apD({happy:+10});toast('Fun dates.',false,true);}},
+    {l:'Serious relationship (Charm ≥ 4)',e:'+Happy 20',risk:false,fn(){if(G.charm<4){toast("Can't connect deeply.",true);return;}apD({happy:+20,wealth:-4});G.rel='In a Relationship';upBdg();toast('You found something real.',false,true);}},
+    {l:'Propose (must be in relationship)',e:'+Happy 25',risk:false,fn(){if(G.rel!=='In a Relationship'){toast("You're not in a relationship.",true);return;}apD({happy:+25,wealth:-10});G.rel='Married';upBdg();toast("You're engaged!",false,true);}},
+  ]},
+  gym:{title:'Physical Training',desc:'How hard do you push?',opts:[
+    {l:'Light exercise',e:'+Health 8',risk:false,fn(){apD({health:+8,happy:+3});toast('Feeling better.',false,true);}},
+    {l:'Intense training',e:'+Health 18, −Happy 4',risk:false,fn(){apD({health:+18,happy:-4});toast('Real gains.',false,true);}},
+  ]},
+  travel:{title:'See the World',desc:'Where do you escape to?',opts:[
+    {l:'Budget backpacking',e:'+Happy 10, −Wealth 5',risk:false,fn(){apD({happy:+10,wealth:-5});toast('A humble adventure.',false,true);}},
+    {l:'Luxury trip (Wealth ≥ 30)',e:'+Happy 25, −Wealth 28',risk:false,fn(){if(G.wealth<30){toast("Can't afford luxury.",true);return;}apD({happy:+25,wealth:-28,rep:+8});toast('Unforgettable.',false,true);}},
+  ]},
+  therapy:{title:'Mental Health Support',desc:'You reach out for professional help.',opts:[
+    {l:'Single session',e:'+Happy 8',risk:false,fn(){apD({happy:+8});toast("Some things untangled.",false,true);}},
+    {l:'Ongoing (Wealth ≥ 12)',e:'+Happy 20, −Wealth 12',risk:false,fn(){if(G.wealth<12){toast("Can't afford it.",true);return;}apD({happy:+20,wealth:-12});toast('Genuinely healing.',false,true);}},
+  ]},
+  invest:{title:'Investment Strategy',desc:'You study the markets.',opts:[
+    {l:'Safe index funds',e:'+Wealth ~10%',risk:false,fn(){if(G.wealth<10){toast("Nothing to invest.",true);return;}const g=Math.round(G.wealth*.1);apD({wealth:g});toast(`+${g} wealth.`,false,true);}},
+    {l:'Crypto / risky (±30%)',e:'Win or lose 30%',risk:false,fn(){if(G.wealth<10){toast("Nothing to invest.",true);return;}const d=Math.round(G.wealth*.3);if(rng()<.45+G.luck*.02){apD({wealth:d});toast(`Moon! +${d}`,false,true);}else{apD({wealth:-d});toast(`Crash. −${d}`,true);}}},
+  ]},
+  gamble:{title:'The Gambling Den',desc:'The house has an edge. Luck is a wild card.',ageMin:18,opts:[
+    {l:'Small bet (costs 10)',e:'Win 20 or lose 10',risk:true,fn(){if(G.wealth<10){toast("Not enough.",true);return;}if(rng()<.42+G.luck*.03){apD({wealth:+20,happy:+8});toast('Winner!',false,true);}else{apD({wealth:-10,happy:-7});toast('House wins.',true);}}},
+    {l:'Big bet (costs 50)',e:'Win 100 or lose 50',risk:true,fn(){if(G.wealth<50){toast("Not enough.",true);return;}if(rng()<.32+G.luck*.03){apD({wealth:+100,happy:+30});toast('JACKPOT!!!',false,true);}else{apD({wealth:-50,happy:-22});toast('Lost it all.',true);}}},
+    {l:'Walk away',e:'Nothing lost',risk:false,fn(){apD({happy:+3});toast('Restraint wins.',false,true);}},
+  ]},
+  drugs:{title:'Substance Use',desc:'Temporary escape. Real consequences.',ageMin:16,opts:[
+    {l:'Try it once',e:'+Happy 15, −Health 10',risk:true,fn(){apD({happy:+15,health:-10});toast('High intense. Hangover worse.',true);}},
+    {l:'Regular use',e:'+Happy 5, −Health 25, −Wealth 15',risk:true,fn(){apD({happy:+5,health:-25,wealth:-15,rep:-12});toast('Sliding into addiction.',true);}},
+    {l:'Say no',e:'+Rep 3',risk:false,fn(){apD({rep:+3,happy:+2});toast('Head clear.',false,true);}},
+  ]},
+  steal:{title:"Taking What Isn't Yours",desc:"The law doesn't care.",opts:[
+    {l:'Pickpocket',e:'+Wealth 10 or jail',risk:true,fn(){if(rng()<.28){apD({health:-5,happy:-20,rep:-25,wealth:-15});toast('ARRESTED.',true);}else{apD({wealth:+10});toast('Got away.',false,true);}}},
+    {l:'Armed robbery',e:'+Wealth 40 or life sentence',risk:true,fn(){if(rng()<.58){apD({health:-15,happy:-40,rep:-50,wealth:-25});G.imprisoned=true;toast('Caught and sentenced.',true);checkDeath();}else{apD({wealth:+40,rep:-12});toast('Escaped. Living dangerously.',false,true);}}},
+    {l:'Walk away',e:'Nothing',risk:false,fn(){toast('Thought better of it.',false,true);}},
+  ]},
+  murder:{title:'A Deadly Choice',desc:"Some paths can't be untaken.",opts:[
+    {l:'Kill a rival',e:'−Rep −Health, life sentence risk',risk:true,fn(){if(rng()<.65){apD({health:-25,happy:-35,rep:-45,wealth:-25});G.imprisoned=true;toast('CONVICTED. Everything ends.',true);checkDeath();}else{apD({rep:-22,happy:-28,health:-12});toast('Got away. Weight never lifts.',true);}}},
+    {l:'Turn back',e:'Nothing',risk:false,fn(){toast('Back from the edge.',false,true);}},
+  ]},
+};
+
+const rng=()=>Math.random();
+function apD(d){Object.entries(d).forEach(([k,v])=>{if(k in G)G[k]=Math.max(0,Math.min(100,G[k]+v));});upHeader();}
+function phase(a){if(a<=5)return'Infancy';if(a<=12)return'Childhood';if(a<=17)return'Adolescence';if(a<=25)return'Young Adult';if(a<=40)return'Adulthood';if(a<=60)return'Middle Age';return'Senior';}
+function pool(a){if(a<=12)return EV.child;if(a<=17)return EV.teen;if(a<=25)return EV.young;if(a<=45)return EV.adult;if(a<=65)return EV.mid;return EV.senior;}
+
+function startGame(){
+  const name=document.getElementById('in-name').value.trim()||'Alex';
+  initG(name,document.getElementById('in-gender').value,document.getElementById('in-country').value,document.getElementById('in-year').value);
+  document.getElementById('story-area').innerHTML='';document.getElementById('tl-list').innerHTML='';
+  setScr('game');upHeader();upBdg();upAgeLocks();renderDec();advanceYear();
+}
+
+function advanceYear(){
+  G.age++;
+  if(G.age>45)G.health=Math.max(0,G.health-Math.floor((G.age-45)*.25));
+  if(G.age>60)G.happy=Math.max(0,G.happy-1);
+  if(checkDeath())return;
+  const p=pool(G.age),ev=p[Math.floor(rng()*p.length)];
+  const deltas=[];
+  if(ev.fx)Object.entries(ev.fx).forEach(([k,v])=>{if(k in G){G[k]=Math.max(0,Math.min(100,G[k]+v));deltas.push({k,v});}});
+  if(ev.setRel)G.rel=ev.setRel;
+  let surprise=null;
+  if(G.age>10&&rng()<.15){surprise=SURPRISES[Math.floor(rng()*SURPRISES.length)];Object.entries(surprise.fx).forEach(([k,v])=>{if(k in G)G[k]=Math.max(0,Math.min(100,G[k]+v));});}
+  addCard(G.age,ev,deltas,surprise);addTL(G.age,ev.tags[0]?.t||'Event',ev.tone);
+  upHeader();upBdg();upAgeLocks();renderDec();
+  if(checkDeath())return;
+  setTimeout(()=>{const s=document.getElementById('story-area');s.scrollTop=s.scrollHeight;},55);
+}
+
+function addCard(age,ev,deltas,surprise){
+  const sa=document.getElementById('story-area');
+  const d=document.createElement('div');
+  d.className='yr-card '+(ev.tone==='bad'?'bad':ev.tone==='good'?'good':'');
+  d.innerHTML=`<div class="yc-head"><div><div class="yc-age">Age ${age}</div><div class="yc-yr">${G.birthYear+age} · ${G.country}</div></div><div class="yc-phase">${phase(age)}</div></div><div class="yc-story">${ev.s}</div>${surprise?`<div class="yc-surprise ${surprise.g?'g':'b'}">${surprise.t}</div>`:''}<div class="yc-tags">${ev.tags.map(t=>`<span class="yc-tag ${t.c}">${t.t}</span>`).join('')}</div><div class="yc-deltas">${deltas.map(d=>`<span class="delta ${d.v>0?'p':'n'}">${d.v>0?'▲':'▼'} ${d.k} ${d.v>0?'+'+d.v:d.v}</span>`).join('')}</div>`;
+  sa.appendChild(d);G.events.push({age,text:ev.tags[0]?.t||''});
+}
+
+function addTL(age,label,tone){
+  const list=document.getElementById('tl-list');
+  list.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+  const e=document.createElement('div');
+  e.className=`tl-item now ${tone==='bad'?'bad':tone==='good'?'good':''}`;
+  e.innerHTML=`<div class="tl-dot"></div><div><div class="tl-age">Age ${age}</div><div class="tl-text">${label}</div></div>`;
+  list.appendChild(e);e.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderDec(){
+  const dec=findDec(G.age);document.getElementById('dec-grid').innerHTML='';
+  if(dec&&!G.usedDecs.has(dec.q)){
+    document.getElementById('sf-lbl').textContent='— A choice is before you —';
+    document.getElementById('sf-q').textContent=dec.q;
+    dec.opts.forEach(o=>{
+      const b=document.createElement('button');b.className='dec-btn';
+      b.innerHTML=`${o.l}<span class="dec-eff">${o.e}</span>`;
+      b.onclick=()=>{Object.entries(o.fx).forEach(([k,v])=>{if(k in G)G[k]=Math.max(0,Math.min(100,G[k]+v));});G.usedDecs.add(dec.q);toast('Choice: '+o.l,false,true);upHeader();renderDec();};
+      document.getElementById('dec-grid').appendChild(b);
+    });
+  }else{document.getElementById('sf-lbl').textContent='— Advance your life —';document.getElementById('sf-q').textContent='';}
+}
+function findDec(age){return DECS.find(d=>age>=d.r[0]&&age<=d.r[1]&&!G.usedDecs.has(d.q));}
+function skipDec(){const d=findDec(G.age);if(d)G.usedDecs.add(d.q);renderDec();}
+
+function act(key){
+  if(G.dead||G.imprisoned){toast("Can't take actions anymore.",true);return;}
+  const a=ACTS[key];if(!a)return;
+  if(a.ageMin&&G.age<a.ageMin){toast(`Requires age ${a.ageMin}+.`,true);return;}
+  document.getElementById('m-title').textContent=a.title;document.getElementById('m-desc').textContent=a.desc;
+  const opts=document.getElementById('m-opts');opts.innerHTML='';
+  a.opts.forEach(o=>{
+    const b=document.createElement('button');b.className='m-opt'+(o.risk?' risk':'');
+    b.innerHTML=`${o.l}<span class="eff">${o.e}</span>`;
+    b.onclick=()=>{closeM();setTimeout(()=>{o.fn();upHeader();checkDeath();},180);};
+    opts.appendChild(b);
+  });
+  document.getElementById('modal-bg').classList.add('open');
+}
+function closeM(){document.getElementById('modal-bg').classList.remove('open');}
+function closeMbg(e){if(e.target===document.getElementById('modal-bg'))closeM();}
+
+function upAgeLocks(){
+  document.getElementById('btn-gamble').disabled=G.age<18;document.getElementById('lk-gamble').style.display=G.age<18?'block':'none';
+  document.getElementById('btn-drugs').disabled=G.age<16;document.getElementById('lk-drugs').style.display=G.age<16?'block':'none';
+}
+function upBdg(){
+  const jc={'Unemployed':'','Worker':'ok','Professional':'hi','Business Owner':'hi','CEO':'hi','Criminal':'lo'};
+  const rc={'Single':'','In a Relationship':'hi','Married':'ok','Divorced':'lo','Widowed':''};
+  const bj=document.getElementById('bdg-job'),br=document.getElementById('bdg-rel'),bs=document.getElementById('bdg-sta');
+  bj.textContent='💼 '+G.job;bj.className='badge '+(jc[G.job]||'');
+  br.textContent='💕 '+G.rel;br.className='badge '+(rc[G.rel]||'');
+  bs.textContent=G.imprisoned?'🔒 Imprisoned':G.dead?'💀 Dead':'🌱 Alive';
+  bs.className='badge '+(G.imprisoned||G.dead?'lo':'ok');
+}
+function upHeader(){
+  const av={m:'👨',f:'👩',n:'🧑'};
+  document.getElementById('g-ava').textContent=av[G.gender]||'👤';
+  document.getElementById('g-name').textContent=G.name;
+  document.getElementById('g-meta').textContent=`AGE ${G.age} · ${G.birthYear+G.age} · ${G.country}`;
+  [{id:'hp',v:G.health},{id:'joy',v:G.happy},{id:'wth',v:G.wealth},{id:'rep',v:G.rep}].forEach(s=>{
+    document.getElementById(`m-${s.id}`).style.width=Math.max(0,Math.min(100,s.v))+'%';
+    document.getElementById(`v-${s.id}`).textContent=Math.max(0,Math.round(s.v));
+  });
+}
+
+function checkDeath(){
+  if(G.health<=0||G.imprisoned||G.age>=90){G.dead=true;upBdg();setTimeout(endGame,650);return true;}
+  return false;
+}
+
+async function endGame(){
+  setScr('end');
+  const title=document.getElementById('end-title'),epi=document.getElementById('end-epi');
+  if(G.imprisoned){title.textContent='IMPRISONED';title.className='end-title p';epi.textContent=`${G.name} spent the rest of their days behind bars.`;}
+  else if(G.health<=0){title.textContent='R.I.P.';title.className='end-title d';epi.textContent=[`${G.name} lived ${G.age} years. Short, but never forgotten.`,`At age ${G.age}, ${G.name} closed their eyes for the last time.`,`${G.name}'s body gave out at ${G.age}. They fought hard and lived harder.`][Math.floor(rng()*3)];}
+  else{title.textContent='A FULL LIFE';title.className='end-title w';epi.textContent=`${G.name} reached ${G.age} — a full, imperfect life. Exactly what a good life should be.`;}
+  const score=Math.round((G.happy+G.wealth+G.rep+G.health)/4);
+  document.getElementById('end-stats').innerHTML=`<div class="es-cell"><div class="es-val">${G.age}</div><div class="es-lbl">Age</div></div><div class="es-cell"><div class="es-val">${Math.max(0,Math.round(G.wealth))}</div><div class="es-lbl">Wealth</div></div><div class="es-cell"><div class="es-val">${Math.max(0,Math.round(G.happy))}</div><div class="es-lbl">Happiness</div></div><div class="es-cell"><div class="es-val">${score}</div><div class="es-lbl">Life Score</div></div>`;
+  document.getElementById('km-list').innerHTML=G.events.slice(-20).map(e=>`<div class="km-item"><span class="km-age">Age ${e.age}</span><span>${e.text}</span></div>`).join('');
+  await saveAndRender(score);
+}
+
+const LB_KEY='lifespan:scores-v3';
+async function loadScores(){try{const r=await window.storage.get(LB_KEY);return r?JSON.parse(r.value):[];}catch(e){return[];}}
+async function saveScores(sc){try{await window.storage.set(LB_KEY,JSON.stringify(sc));}catch(e){}}
+
+async function saveAndRender(score){
+  const savEl=document.getElementById('lb-saving'),lbEl=document.getElementById('end-lb-list');
+  savEl.classList.remove('hide');lbEl.innerHTML='<div class="lb-empty">Saving…</div>';
+  const scores=await loadScores();
+  const prev=scores.length?Math.max(...scores.map(s=>s.score)):-1;
+  const isNew=score>prev;
+  const entry={name:G.name,score,age:G.age,job:G.job,end:G.imprisoned?'Prison':G.health<=0?'Died':'Retired',ts:Date.now()};
+  scores.push(entry);scores.sort((a,b)=>b.score-a.score);
+  const top=scores.slice(0,10);
+  await saveScores(top);savEl.classList.add('hide');
+  if(isNew){const nb=document.getElementById('new-best');nb.textContent=score>80?`🏆 Legendary! Personal best: ${score}`:`🏆 New personal best: ${score}`;nb.classList.add('show');}
+  renderLB(top,entry.ts,lbEl);
+  renderLB(top,null,document.getElementById('intro-lb-list'));
+}
+
+function renderLB(scores,hts,el){
+  if(!scores||!scores.length){el.innerHTML='<div class="lb-empty">No runs saved yet.</div>';return;}
+  const m=['🥇','🥈','🥉'],mc=['g','s','b'];
+  el.innerHTML=scores.map((s,i)=>{
+    const you=hts&&s.ts===hts;
+    const rk=i<3?`<span class="lb-rank ${mc[i]}">${m[i]}</span>`:`<span class="lb-rank">#${i+1}</span>`;
+    return `<div class="lb-row${you?' hi':''}">${rk}<span class="lb-name">${s.name}${you?' ★':''}</span><span class="lb-detail">${s.end}·${s.age}yr·${s.job}</span><span class="lb-score">${s.score}</span></div>`;
+  }).join('');
+}
+
+let tT;
+function toast(msg,bad=false,ok=false){const t=document.getElementById('toast');t.textContent=msg;t.className='toast show'+(bad?' bad':ok?' ok':'');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),3000);}
+function setScr(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('screen-'+id).classList.add('active');}
+function restart(){
+  al={health:2,smart:2,looks:2,charm:2,luck:2};buildSA();
+  document.getElementById('pts-val').textContent='10 / '+MAXPTS;
+  document.getElementById('new-best').classList.remove('show');
+  setScr('intro');
+  (async()=>{const sc=await loadScores();renderLB(sc,null,document.getElementById('intro-lb-list'));})();
+}
+
+// Load leaderboard on page init
+(async()=>{const sc=await loadScores();renderLB(sc,null,document.getElementById('intro-lb-list'));})();
+</script>
+</body>
+</html>
